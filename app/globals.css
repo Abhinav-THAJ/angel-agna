@@ -1,0 +1,135 @@
+:root {
+  --card-w: min(86vw, 860px);
+  --card-h: min(74svh, 600px);
+  --rest: calc((100svh - var(--card-h)) / 2);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: #0c1433;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+}
+
+/* The room gets lighter as the pile grows. */
+@supports (animation-timeline: scroll()) {
+  html {
+    animation: morning linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes morning {
+  0% { background: #0c1433; }
+  45% { background: #3b2a5c; }
+  70% { background: #b9788f; }
+  100% { background: #f3ddc4; }
+}
+
+.pile {
+  padding-block: var(--rest);
+  display: grid;
+  justify-items: center;
+  /* Leaves the top edge of the next card showing below the current one. */
+  row-gap: calc(var(--rest) * 0.6);
+}
+
+/* Each card comes to rest in the middle and the next one lands on top of it. */
+.card {
+  position: sticky;
+  top: var(--rest);
+  width: var(--card-w);
+  height: var(--card-h);
+  container-type: size;
+  display: grid;
+  align-items: center;
+  padding: clamp(1.5rem, 7vmin, 4.5rem);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  rotate: var(--tilt);
+  box-shadow: 0 -1px 0 rgb(255 255 255 / 0.22), 0 3px 8px -3px rgb(20 8 40 / 0.28);
+}
+
+.words {
+  margin: 0;
+  max-width: 100%;
+  line-height: 1.28;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.words-xl { font-size: min(15cqi, 17cqb); }
+.words-l { font-size: min(12.5cqi, 15cqb); }
+.words-m { font-size: min(11cqi, 13cqb); }
+.words-s { font-size: min(10cqi, 11.5cqb); }
+
+/* Tall cards (phones) have room for bigger words. */
+@container (aspect-ratio < 1) {
+  .words-xl { font-size: 20cqi; }
+  .words-l { font-size: 17.5cqi; }
+  .words-m { font-size: 15.5cqi; }
+  .words-s { font-size: 14cqi; }
+}
+
+/* Swipe cue, phones only. */
+.hint {
+  display: none;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .hint {
+    display: block;
+    position: fixed;
+    z-index: 1;
+    bottom: 3svh;
+    left: 50%;
+    width: 52px;
+    margin-left: -26px;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+
+  .hint svg {
+    display: block;
+    width: 100%;
+    fill: #fff;
+    stroke: #0c1433;
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+  }
+
+  .hint-leaving { opacity: 0; }
+  .hint-done { display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hint svg {
+      animation: swipe-hand 2.6s 0.8s ease-in-out infinite both;
+    }
+
+    .hint:not(.hint-done) ~ .card:nth-of-type(2) {
+      animation: swipe-card 2.6s 0.8s ease-in-out infinite both;
+    }
+  }
+}
+
+@keyframes swipe-hand {
+  0% { translate: 0 0; opacity: 0; }
+  15% { translate: 0 0; opacity: 1; }
+  55% { translate: 0 -13svh; opacity: 1; }
+  70%, 100% { translate: 0 -13svh; opacity: 0; }
+}
+
+@keyframes swipe-card {
+  0%, 15% { translate: 0 0; }
+  55% { translate: 0 -9svh; }
+  85%, 100% { translate: 0 0; }
+}
